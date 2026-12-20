@@ -17,30 +17,39 @@
     "pretest": "npm run build:lib",
     "pretest:native": "npm run build:lib",
     "test": "node --test scripts/*.test.mjs",
-    "test:native": "DOCK_NATIVE_TESTS=1 node --test scripts/*.test.mjs"
+    "test:native": "DOCK_NATIVE_TESTS=1 node --test scripts/*.test.mjs",
+    "prepare": "npm run build:lib"
   },
   "devDependencies": {
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "@vitejs/plugin-react": "latest",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
     "jsdom": "^31.3.0",
-    "react": "latest",
-    "react-dom": "latest",
-    "typescript": "latest",
-    "vite": "latest"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
   },
   "files": [
-    "lib"
+    "lib",
+    "src/MacDock.css"
   ],
   "exports": {
     ".": {
       "types": "./lib/MacDock.d.ts",
       "import": "./lib/index.js"
     },
-    "./style.css": "./lib/MacDock.css"
+    "./style.css": "./src/MacDock.css"
   },
   "peerDependencies": {
     "react": ">=19.2.0 <20",
     "react-dom": ">=19.2.0 <20"
-  }
+  },
+  "description": "A macOS-style Dock for React with hover magnification, glass, auto-hide and drag reordering.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webadderall/macos-dock-react.git"
+  },
+  "types": "./lib/MacDock.d.ts",
+  "main": "./lib/index.js"
 }

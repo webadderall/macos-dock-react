@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { DOCK_SHELF_HEIGHT, DOCK_SHELF_RADIUS, DOCK_TILE_SIZE, layoutDock, type DockLayoutItem } from "./dockLayout";
+import { DOCK_SHELF_HEIGHT, DOCK_SHELF_RADIUS, DOCK_TILE_SIZE, layoutDock, type DockLayoutItem } from "./dockLayout.js";
 import { dockMagnification, magnifyDockTile, warpDockCoordinate } from "./dockMagnification";
 import { useDockMagnification } from "./useDockMagnification";
 import { bounceHeight } from "./dockBounce";
 import { DockGlass } from "./DockGlass";
 import { DockPanel } from "./DockPanel";
 import { useDockReveal } from "./useDockReveal";
-import "./MacDock.css";
+import dockStyles from "./MacDock.css?inline";
 
-export type { DockItemKind } from "./dockLayout";
+export type { DockItemKind } from "./dockLayout.js";
 
 export type DockAction = { id: string; label: string; icon?: string; onActivate: () => void };
 
@@ -241,6 +241,7 @@ export function MacDock({
       role="group"
       aria-label="Dock"
     >
+      <style href="macos-dock-react" precedence="default">{dockStyles}</style>
       {visible && panel && selected && !!actions?.length && <DockPanel key={panel.id + panel.stack}
         anchor={panel.anchor} stack={panel.stack} actions={actions} label={itemButtonLabel(selected)}
         close={() => setPanel(undefined)} />}
@@ -285,3 +286,5 @@ export function MacDock({
     </div>
   );
 }
+
+export default MacDock;

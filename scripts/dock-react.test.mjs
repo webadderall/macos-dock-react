@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { JSDOM } from "jsdom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { MacDock } from "macos-dock-react";
+import Dock, { MacDock } from "macos-dock-react";
 
 test("the packaged React Dock supports pointer, keyboard, stack and menu interactions", async t => {
   const { window } = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true });
@@ -50,6 +50,8 @@ test("the packaged React Dock supports pointer, keyboard, stack and menu interac
   });
   const wait = () => act(() => new Promise(resolve => setTimeout(resolve, 30)));
   await act(() => root.render(createElement(MacDock, props)));
+  assert.equal(Dock, MacDock);
+  assert.match(find("head style").textContent, /\.mac-dock__shelf/);
   const dock = find(".mac-dock");
   const edge = find(".mac-dock__edge");
   const one = find('[data-id="one"]');

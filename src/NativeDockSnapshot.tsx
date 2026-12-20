@@ -1,4 +1,4 @@
-import { sampleItems } from "./sampleDock";
+import { sampleBackdrop, sampleItems } from "./sampleDock";
 import { useEffect, useState } from "react";
 import type { Bounds, DockDivider, DockFrameLayout } from "./dockFrame";
 import { MacDock, type DockItem } from "./MacDock";
@@ -54,11 +54,11 @@ export function dockItemsFromSnapshot(snapshot: DockSnapshot, layers?: DockLayer
 
 export function NativeDockSnapshot({
   snapshot,
-  layers,
-  items = snapshot ? dockItemsFromSnapshot(snapshot, layers) : sampleItems,
+  items = sampleItems,
+  backdrop = sampleBackdrop,
 }: {
   snapshot?: DockSnapshot;
-  layers?: DockLayerExport;
+  backdrop?: string;
   items?: readonly DockItem[];
 }) {
   const settings = snapshot?.settings ?? { magnification: true };
@@ -69,8 +69,6 @@ export function NativeDockSnapshot({
   const [message, setMessage] = useState("");
   const tileSize = settings.tileSize ?? 31;
   const largeSize = (settings.largeSize ?? 0) > tileSize ? settings.largeSize : 64;
-  const base = import.meta.env.BASE_URL + "sample-frames/";
-  const [background, setBackground] = useState("waves.png");
 
   useEffect(() => {
     if (!launching) return;
@@ -88,14 +86,6 @@ export function NativeDockSnapshot({
     launching: item.id === launching,
     actions: [{ id: "open", label: "Open", onActivate: () => activate(item) },
       { id: "reset", label: "Restore icon order", onActivate: () => setOrder([]) }],
-    // Demo data only. Never enumerate the user's Downloads directory.
-    stack: item.kind === "folder" ? [
-      ["Waves", "waves.png"],
-      ["Color bands", "color-bands-1470x956.png"],
-      ["Checkerboard", "checkerboard-2940x1912.png"],
-    ].map(([label, file]) => ({
-      id: file, label, icon: base + file, onActivate() { setBackground(file); setMessage(label); },
-    })) : undefined,
   }));
   if (order.length) {
     const positions = new Map(order.map((id, index) => [id, index]));
@@ -104,8 +94,8 @@ export function NativeDockSnapshot({
 
   return (
     <figure className="dock-preview">
-      <div className="dock-desktop" style={{ backgroundImage: `url("${base + background}")` }}>
-        <MacDock fixed={false} items={tiles} backdrop={base + background} onActivate={activate}
+      <div className="dock-desktop" style={{ backgroundImage: `url("${backdrop}")` }}>
+        <MacDock fixed={false} items={tiles} backdrop={backdrop} onActivate={activate}
           onReorder={(from, to) => {
             const ids = order.length ? [...order] : (snapshot?.items ?? items).map(tile => tile.id);
             const index = ids.indexOf(from);
@@ -120,9 +110,9 @@ export function NativeDockSnapshot({
             autohideDelayMs: settings.autohideDelay === undefined ? undefined : settings.autohideDelay * 1000 }} />
       </div>
       <figcaption>
-        <h1>macOS Dock for React</h1>
+        {snapshot ? <h2>Local snapshot</h2> : <h1>macOS Dock for React</h1>}
         <p>{auto ? "Move to the bottom edge of the preview to show the Dock." :
-          "Drag to reorder. Open Downloads to change the wallpaper."}</p>
+          "Hover to magnify. Click to bounce. Drag to reorder."}</p>
         <label><input type="checkbox" checked={magnification} onChange={event => setMagnification(event.target.checked)} />
           Magnification</label>
         <label><input type="checkbox" checked={auto} onChange={event => setAuto(event.target.checked)} />

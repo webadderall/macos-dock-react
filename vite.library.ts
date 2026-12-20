@@ -9,8 +9,10 @@ export default defineConfig({
       name: "MacDock",
       formats: ["es"],
       fileName: () => "index.js",
-      cssFileName: "MacDock",
     },
-    rolldownOptions: { external: ["react", "react/jsx-runtime"] },
+    rolldownOptions: {
+      external: ["react", "react/jsx-runtime"],
+      output: { banner: '"use client";' },
+    },
   },
 });

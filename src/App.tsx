@@ -38,7 +38,7 @@ function DockWorkspace({ snapshot, layers }: { snapshot: DockSnapshot; layers?: 
   const items = useMemo(() => allItems.filter((item) => !removed.has(item.id)), [allItems, removed]);
   return (
     <>
-      <NativeDockSnapshot snapshot={snapshot} layers={layers} items={items} />
+      <NativeDockSnapshot snapshot={snapshot} items={items} />
       <details className="dock-editor">
         <summary>Choose Dock icons</summary>
         <button type="button" disabled={!removed.size} onClick={() => setRemoved(new Set())}>Restore icons</button>
@@ -65,7 +65,7 @@ function DockWorkspace({ snapshot, layers }: { snapshot: DockSnapshot; layers?: 
   );
 }
 
-export default function App() {
+function LocalDock() {
   const [state, setState] = useState<State>({ status: "loading" });
 
   useEffect(() => {
@@ -91,16 +91,20 @@ export default function App() {
     return () => request.abort();
   }, []);
 
+  if (state.status === "loading") return <p role="status">Loading the local export…</p>;
+  if (state.status === "failed") return <p>Run <code>npm run export:dock</code> on macOS and reload.</p>;
+  return <DockWorkspace snapshot={state.snapshot} layers={state.layers} />;
+}
+
+export default function App() {
+  const [showLocal, setShowLocal] = useState(false);
   return (
     <main>
-      {state.status === "loading" && <p role="status">Loading the native Dock export…</p>}
-      {state.status === "failed" && (
-        <>
-          <NativeDockSnapshot />
-          <p>Showing sample icons. To use your own Dock on macOS, run <code>npm run export:dock</code> and reload.</p>
-        </>
-      )}
-      {state.status === "ready" && <DockWorkspace snapshot={state.snapshot} layers={state.layers} />}
+      <NativeDockSnapshot />
+      <details onToggle={event => setShowLocal(event.currentTarget.open)}>
+        <summary>Local Dock export</summary>
+        {showLocal && <LocalDock />}
+      </details>
       <details><summary>Glass reference</summary><DockGlassReference /></details>
     </main>
   );
