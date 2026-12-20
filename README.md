@@ -1,4 +1,4 @@
-![The React Dock magnifying icons under the pointer and bouncing Music](docs/dock.gif)
+![The React Dock magnifying icons under the pointer and bouncing Music](https://raw.githubusercontent.com/webadderall/macos-dock-react/main/docs/dock.gif)
 
 # macOS Dock for React
 
@@ -8,13 +8,13 @@ The Dock handles layout, animation, keyboard navigation, and menus. Your app sup
 
 ## Install
 
-Requires React and React DOM 19.2 or later in the 19.x series. Install directly from GitHub with an account that has access to this private repository.
+Requires React and React DOM 19.2 or later in the 19.x series.
 
 ```sh
-npm install git+https://github.com/webadderall/macos-dock-react.git
+npm install macos-dock-react
 ```
 
-The Git install builds the library automatically. TypeScript declarations and styles are included.
+TypeScript declarations and styles are included. No separate CSS import is required. To install the current GitHub version directly, run `npm install git+https://github.com/webadderall/macos-dock-react.git`.
 
 ## Quick start
 

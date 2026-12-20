@@ -1,6 +1,5 @@
 {
   "name": "macos-dock-react",
-  "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
@@ -51,5 +50,20 @@
     "url": "git+https://github.com/webadderall/macos-dock-react.git"
   },
   "types": "./lib/MacDock.d.ts",
-  "main": "./lib/index.js"
+  "main": "./lib/index.js",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://github.com/webadderall/macos-dock-react#readme",
+  "bugs": {
+    "url": "https://github.com/webadderall/macos-dock-react/issues"
+  },
+  "keywords": [
+    "react",
+    "macos",
+    "dock",
+    "typescript",
+    "magnification"
+  ]
 }
