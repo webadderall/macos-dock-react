@@ -1,0 +1,16 @@
+.edge-blur {
+  overflow: hidden;
+}
+
+.edge-blur__pixels {
+  position: relative;
+  filter: blur(var(--edge-blur-radius, 12px));
+}
+
+/* The mirrors supply pixels outside the frame without resizing the source. */
+.edge-blur__pixels > .edge-blur__mirror {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

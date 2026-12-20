@@ -1,0 +1,46 @@
+{
+  "name": "macos-dock-react",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "test:autohide": "DOCK_NATIVE_TESTS=1 node --test scripts/dock-autohide.test.mjs",
+    "test:magnification": "DOCK_NATIVE_TESTS=1 node --test scripts/dock-magnification.test.mjs",
+    "test:dock-frame": "DOCK_NATIVE_TESTS=1 node --test scripts/dock-frame.test.mjs",
+    "test:dock-layout": "DOCK_NATIVE_TESTS=1 node --test scripts/dock-layout.test.mjs",
+    "test:dock-glass-air": "DOCK_NATIVE_TESTS=1 node --test scripts/dock-glass-air.test.mjs",
+    "generate:sample-frames": "node scripts/generate-dock-sample-frames.mjs",
+    "export:dock": "swift scripts/export-dock-state.swift --output public/dock-state.json --icons public/dock-icons",
+    "build:lib": "vite build --config vite.library.ts && tsc -p tsconfig.library.json",
+    "pretest": "npm run build:lib",
+    "pretest:native": "npm run build:lib",
+    "test": "node --test scripts/*.test.mjs",
+    "test:native": "DOCK_NATIVE_TESTS=1 node --test scripts/*.test.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "jsdom": "^31.3.0",
+    "react": "latest",
+    "react-dom": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  },
+  "files": [
+    "lib"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/MacDock.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./style.css": "./lib/MacDock.css"
+  },
+  "peerDependencies": {
+    "react": ">=19.2.0 <20",
+    "react-dom": ">=19.2.0 <20"
+  }
+}

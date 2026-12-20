@@ -1,0 +1,320 @@
+.mac-dock {
+  --dock-edge: rgb(255 255 255 / 48%);
+  --dock-shelf-fill: rgb(221 228 241 / 34%);
+  position: relative;
+  box-sizing: border-box;
+  font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.mac-dock[hidden] {
+  display: none;
+}
+
+.mac-dock--fixed {
+  position: fixed;
+  z-index: 1000;
+  inset: auto 0 0;
+  padding: 0 8px env(safe-area-inset-bottom);
+}
+
+.mac-dock__viewport {
+  width: 100%;
+  overflow: clip;
+  scrollbar-width: thin;
+}
+
+.mac-dock__viewport[data-overflow] {
+  pointer-events: auto;
+  overflow: auto hidden;
+}
+
+.mac-dock__stage {
+  margin-inline: auto;
+}
+
+.mac-dock__track {
+  position: relative;
+  pointer-events: auto;
+}
+
+.mac-dock__shelf {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid var(--dock-edge);
+  background: linear-gradient(180deg, rgb(255 255 255 / 16%), transparent 38%, rgb(255 255 255 / 11%)), var(--dock-shelf-fill);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 13%), 0 2px 6px rgb(16 24 56 / 21%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(12px) saturate(145%);
+}
+
+.mac-dock__tile {
+  box-sizing: border-box;
+  position: absolute;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+}
+
+button.mac-dock__tile {
+  cursor: default;
+}
+
+button.mac-dock__tile:active .mac-dock__tile-content {
+  filter: brightness(0.65);
+}
+
+.mac-dock__tile-content {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+
+.mac-dock__icon-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.mac-dock__fallback-icon {
+  display: block;
+  width: 82%;
+  height: 82%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+
+.mac-dock__fallback-icon--app {
+  border-radius: 23%;
+  background: linear-gradient(135deg, #f5f5f5, #8e939b);
+}
+
+.mac-dock__fallback-icon--folder {
+  border-radius: 8%;
+  background: linear-gradient(#67b6ff 0 18%, #3095e7 19% 100%);
+  clip-path: polygon(0 18%, 34% 18%, 43% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.mac-dock__fallback-icon--trash {
+  width: 75%;
+  height: 88%;
+  border-radius: 10% 10% 28% 28%;
+  background: linear-gradient(90deg, #b9bdc3, #f4f5f6 45%, #a5a9ae);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.mac-dock__running-dot {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(22, 22, 24, 0.85);
+  transform: translateX(-50%);
+}
+
+.mac-dock__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  color: white;
+  background: #ff3b30;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+}
+
+.mac-dock__separator {
+  position: absolute;
+  pointer-events: none;
+  background: rgb(0 0 0 / 23%);
+}
+
+@supports (mix-blend-mode: plus-darker) {
+  .mac-dock__separator {
+    background: #c6c6c6;
+    mix-blend-mode: plus-darker;
+  }
+}
+
+.mac-dock__tooltip {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px 7px;
+  border-radius: 9px;
+
+  color: white;
+  background: rgb(40 40 43 / 94%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+  z-index: 2;
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0);
+  transition: opacity 300ms ease-out;
+}
+
+.mac-dock__tooltip > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Only the last label fades when the pointer leaves the entire shelf. */
+.mac-dock__track:has(.mac-dock__tile:hover) .mac-dock__tooltip {
+  transition: none;
+}
+
+.mac-dock__tooltip::after {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: rgb(40 40 43 / 94%);
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.mac-dock__tile:hover .mac-dock__tooltip,
+.mac-dock__tile:focus-visible .mac-dock__tooltip {
+  transition: none;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.mac-dock__tile:focus-visible {
+  outline: 2px solid rgba(0, 122, 255, 0.8);
+  outline-offset: -2px;
+  border-radius: 23%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-dock__tooltip {
+    transition: none;
+  }
+}
+
+.mac-dock:not([data-hidden]) .mac-dock__edge { z-index: auto; }
+
+.mac-dock__edge {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: max(2px, env(safe-area-inset-bottom));
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.mac-dock__shelf:has(canvas:not([hidden])) {
+  background: none;
+  box-shadow: none;
+  border: none;
+  backdrop-filter: none;
+}
+
+.mac-dock__shelf:has(canvas:not([hidden])) ~ .mac-dock__separator { display: none; }
+
+.mac-dock__shelf canvas:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mac-dock[data-panel] .mac-dock__tooltip,
+.mac-dock[data-hidden] .mac-dock__tooltip,
+.mac-dock__tile:active .mac-dock__tooltip {
+  visibility: hidden;
+}
+
+.mac-dock-panel {
+  position: fixed;
+  pointer-events: auto;
+  margin: 0;
+  inset: auto;
+  box-sizing: border-box;
+  min-width: 160px;
+  max-width: calc(100vw - 16px);
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  color-scheme: light dark;
+  color: CanvasText;
+  background: light-dark(rgb(248 248 250 / 84%), rgb(34 34 36 / 85%));
+  backdrop-filter: saturate(165%) blur(24px);
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 15px;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 14%), 0 8px 28px rgb(0 0 0 / 24%);
+  padding: 5px;
+  font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.mac-dock-panel button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: inherit;
+  font: inherit;
+}
+
+.mac-dock-panel button:hover,
+.mac-dock-panel button:focus-visible {
+  background: Highlight;
+  color: HighlightText;
+}
+
+.mac-dock-panel img { width: 16px; height: 16px; object-fit: contain; }
+
+.mac-dock-panel.stack:popover-open {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  width: min(420px, 94vw);
+  padding: 14px;
+  border-radius: 24px;
+  gap: 8px;
+}
+
+.mac-dock-panel.stack strong { grid-column: 1 / -1; padding: 4px 8px; }
+.mac-dock-panel.stack button { flex-direction: column; min-width: 0; }
+.mac-dock-panel.stack img { width: 56px; height: 56px; }
+.mac-dock-panel.stack span { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mac-dock-panel.stack:popover-open:not(:has(:focus-visible)) { animation: dock-expand 180ms ease-out; }
+}
+
+@keyframes dock-expand {
+  from { opacity: 0; transform: scale(.86); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mac-dock__tile[data-attention] { outline: 2px solid Highlight; }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+public/dock-state.json
+public/dock-icons/
+public/dock-layers.json
+public/dock-layers.json.tmp
+/.native-dock/
+__pycache__/
+*.pyc
+*.caar
+.DS_Store
+.env*
+*.tgz
+/lib/

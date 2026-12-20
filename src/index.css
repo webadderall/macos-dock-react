@@ -1,0 +1,98 @@
+:root {
+  color: #f0f0f0;
+  background: #11151d;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+main {
+  padding: 1rem;
+}
+
+figure {
+  margin-inline: 0;
+}
+
+figcaption {
+  margin-bottom: 0.5rem;
+}
+
+.dock-glass-reference-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1470 / 96;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+.dock-blur-comparison {
+  --edge-blur-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2vw, 1rem);
+}
+
+.dock-blur-comparison figure {
+  margin: 0;
+}
+
+.dock-blur-comparison figcaption {
+  margin: 0.5rem 0 0;
+}
+
+.dock-blur-comparison__frame {
+  border-radius: 12px;
+}
+
+.dock-blur-comparison__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dock-blur-comparison__image--normal {
+  filter: blur(var(--edge-blur-radius));
+}
+
+.dock-frame-result {
+  max-width: 100%;
+  height: auto;
+}
+.dock-editor__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dock-desktop {
+  width: min(1470px, 100%);
+  margin-inline: auto;
+  display: flex;
+  align-items: end;
+  height: 260px;
+  background-position: center bottom;
+  background-size: 1470px 956px;
+}
