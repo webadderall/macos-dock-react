@@ -3,7 +3,7 @@ import { blendDockDivider, type Bounds } from "./dockFrame";
 import { renderGlassInWorker } from "./dockGlass/renderInWorker";
 import { CAPTURED_SHELF_WIDTH, DOCK_SHELF_HEIGHT } from "./dockLayout";
 
-type Shelf = { source: string; width: number; scale: number; canvas: HTMLCanvasElement };
+type Shelf = { source: string; scale: number; canvas: HTMLCanvasElement };
 
 async function renderShelf(source: string, width: number, signal: AbortSignal): Promise<Shelf> {
   const image = new Image();
@@ -25,23 +25,23 @@ async function renderShelf(source: string, width: number, signal: AbortSignal): 
   canvas.width = width * scale;
   canvas.height = DOCK_SHELF_HEIGHT * scale;
   context.putImageData(pixels, -left * scale, canvas.height - pixels.height);
-  return { source, width, scale, canvas };
+  return { source, scale, canvas };
 }
 
 // Keep both corner profiles intact during magnification. The central strip
 // follows the expanding shelf without running the shader on every mouse move.
-function paint(canvas: HTMLCanvasElement, shelf: Shelf, extent: number, dividers: Bounds[]) {
+function paint(canvas: HTMLCanvasElement, shelf: Shelf, extent: number, shelfHeight: number, dividers: Bounds[]) {
   const { canvas: texture, scale } = shelf;
   const width = Math.round(extent * scale);
-  const height = texture.height;
+  const height = shelfHeight * scale;
   if (canvas.width !== width) canvas.width = width;
   if (canvas.height !== height) canvas.height = height;
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   const corner = 22 * scale;
-  ctx.drawImage(texture, 0, 0, corner, height, 0, 0, corner, height);
-  ctx.drawImage(texture, corner, 0, texture.width - 2 * corner, height,
+  ctx.drawImage(texture, 0, 0, corner, texture.height, 0, 0, corner, height);
+  ctx.drawImage(texture, corner, 0, texture.width - 2 * corner, texture.height,
     corner, 0, width - 2 * corner, height);
-  ctx.drawImage(texture, texture.width - corner, 0, corner, height, width - corner, 0, corner, height);
+  ctx.drawImage(texture, texture.width - corner, 0, corner, texture.height, width - corner, 0, corner, height);
   // Archived plusD material, 198/255 in each channel.
   const gray = 198 / 255;
   for (const frame of dividers) {
@@ -56,8 +56,8 @@ function paint(canvas: HTMLCanvasElement, shelf: Shelf, extent: number, dividers
   }
 }
 
-export function DockGlass({ source, width, extent, dividers }: {
-  source: string; width: number; extent: number; dividers: Bounds[];
+export function DockGlass({ source, width, height, extent, dividers }: {
+  source: string; width: number; height: number; extent: number; dividers: Bounds[];
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [shelf, setShelf] = useState<Shelf>();
@@ -65,18 +65,19 @@ export function DockGlass({ source, width, extent, dividers }: {
     if (width > CAPTURED_SHELF_WIDTH || !Number.isInteger(width)) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const timer = window.setTimeout(() => {
+    const timer = requestAnimationFrame(() => {
       renderShelf(source, width, signal).then(result => {
         if (!signal.aborted) setShelf(result);
       }).catch(error => {
         if (!signal.aborted) console.warn("Using CSS Dock glass", error);
       });
-    }, 100);
-    return () => { clearTimeout(timer); controller.abort(); };
+    });
+    return () => { cancelAnimationFrame(timer); controller.abort(); };
   }, [source, width]);
-  const ready = shelf?.source === source && shelf.width === width;
+  // Keep the most recent texture through resizes of the same backdrop.
+  const ready = shelf?.source === source;
   useLayoutEffect(() => {
-    if (ready && canvas.current) paint(canvas.current, shelf, extent, dividers);
-  }, [shelf, ready, extent, dividers]);
+    if (ready && canvas.current) paint(canvas.current, shelf, extent, height, dividers);
+  }, [shelf, ready, extent, height, dividers]);
   return <canvas ref={canvas} hidden={!ready} />;
 }

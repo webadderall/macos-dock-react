@@ -9,9 +9,17 @@ test("the packaged React Dock supports pointer, keyboard, stack and menu interac
   const { window } = new JSDOM('<div id="root"></div>', { pretendToBeVisual: true });
   const { document, HTMLElement, PointerEvent, KeyboardEvent, MouseEvent } = window;
   // Exercise React events in a DOM without a layout engine or compositor.
+  let resize;
   Object.assign(globalThis, {
     window, document, innerWidth: 1470, innerHeight: 956,
-    ResizeObserver: class { observe() {} disconnect() {} },
+    ResizeObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(element) {
+        if (element.classList.contains("mac-dock__viewport"))
+          resize = width => this.callback([{ contentRect: { width } }]);
+      }
+      disconnect() {}
+    },
     matchMedia: () => ({ matches: true }),
     requestAnimationFrame: window.requestAnimationFrame,
     cancelAnimationFrame: window.cancelAnimationFrame,
@@ -77,4 +85,22 @@ test("the packaged React Dock supports pointer, keyboard, stack and menu interac
   assert.equal(dock.dataset.hidden, "true");
   await act(() => root.render(createElement(MacDock, { ...props, visible: false })));
   assert.equal(dock.hidden, true);
+
+  const items = Array.from({ length: 15 }, (_, i) => ({ id: String(i) }));
+  items.splice(13, 0, { id: "divider", kind: "separator" });
+  await act(() => root.render(createElement(MacDock, {
+    items, settings: { magnification: true, largeSize: 64 }, onActivate() {},
+  })));
+  for (const width of [482, 357, 720]) {
+    await act(() => resize(width));
+    const tile = find("button.mac-dock__tile");
+    const shelf = find(".mac-dock__shelf");
+    assert.equal(tile.style.top, "0px");
+    assert.equal(tile.style.height, shelf.style.height);
+    assert.equal(tile.style.padding, "7px 1px");
+    assert.ok(parseFloat(find(".mac-dock__stage").style.width) <= width);
+    if (width === 482) assert.ok(parseFloat(tile.style.width) > 22);
+    if (width === 357) assert.equal(shelf.style.height, "34px");
+    if (width === 720) assert.equal(shelf.style.height, "45px");
+  }
 });

@@ -63,14 +63,14 @@ export function NativeDockSnapshot({
 }) {
   const settings = snapshot?.settings ?? { magnification: true };
   const [auto, setAuto] = useState(false);
-  const [magnification, setMagnification] = useState(!!settings.magnification);
+  const [magnification, setMagnification] = useState(true);
   const [order, setOrder] = useState<string[]>([]);
   const [launching, setLaunching] = useState("");
   const [message, setMessage] = useState("");
   const tileSize = settings.tileSize ?? 31;
   const largeSize = (settings.largeSize ?? 0) > tileSize ? settings.largeSize : 64;
   const base = import.meta.env.BASE_URL + "sample-frames/";
-  const [background, setBackground] = useState("color-bands-1470x956.png");
+  const [background, setBackground] = useState("waves.png");
 
   useEffect(() => {
     if (!launching) return;
@@ -90,6 +90,7 @@ export function NativeDockSnapshot({
       { id: "reset", label: "Restore icon order", onActivate: () => setOrder([]) }],
     // Demo data only. Never enumerate the user's Downloads directory.
     stack: item.kind === "folder" ? [
+      ["Waves", "waves.png"],
       ["Color bands", "color-bands-1470x956.png"],
       ["Checkerboard", "checkerboard-2940x1912.png"],
     ].map(([label, file]) => ({
@@ -102,14 +103,7 @@ export function NativeDockSnapshot({
   }
 
   return (
-    <figure>
-      <figcaption>Dock preview</figcaption>
-      <label><input type="checkbox" checked={auto} onChange={event => setAuto(event.target.checked)} />
-        Automatically hide and show the Dock</label>{" "}
-      <label><input type="checkbox" checked={magnification} onChange={event => setMagnification(event.target.checked)} />
-        Magnification · {largeSize} pt</label>
-      <p>Drag icons to reorder them. Open Downloads to change the sample background.
-        {auto && " Move the pointer to the bottom edge of the preview to reveal the Dock."}</p>
+    <figure className="dock-preview">
       <div className="dock-desktop" style={{ backgroundImage: `url("${base + background}")` }}>
         <MacDock fixed={false} items={tiles} backdrop={base + background} onActivate={activate}
           onReorder={(from, to) => {
@@ -125,6 +119,15 @@ export function NativeDockSnapshot({
             autohideTimeModifier: settings.autohideTimeModifier,
             autohideDelayMs: settings.autohideDelay === undefined ? undefined : settings.autohideDelay * 1000 }} />
       </div>
+      <figcaption>
+        <h1>macOS Dock for React</h1>
+        <p>{auto ? "Move to the bottom edge of the preview to show the Dock." :
+          "Drag to reorder. Open Downloads to change the wallpaper."}</p>
+        <label><input type="checkbox" checked={magnification} onChange={event => setMagnification(event.target.checked)} />
+          Magnification</label>
+        <label><input type="checkbox" checked={auto} onChange={event => setAuto(event.target.checked)} />
+          Auto-hide</label>
+      </figcaption>
       <small role="status">{message ? `Preview · ${message}` : "Preview only. Apps and files stay closed."}</small>
     </figure>
   );

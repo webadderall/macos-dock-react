@@ -66,3 +66,16 @@ for (const scale of [1, 2]) {
     }
   });
 }
+
+test("compact live shelves center icons and dividers while exports keep their reference height", () => {
+  for (const tileSize of [20, 24, 28, 31]) {
+    const live = layoutDock(list, { tileSize });
+    assert.equal(live.height, tileSize + 14);
+    for (const { frame } of live.entries) {
+      assert.equal(frame.y, live.height - frame.height - frame.y);
+    }
+    const exported = layoutDock(list, { tileSize, minHeight: 45 });
+    assert.equal(exported.height, 45);
+    assert.equal(exported.entries[0].frame.y + tileSize, 38);
+  }
+});

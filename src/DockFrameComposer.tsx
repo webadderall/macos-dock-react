@@ -3,7 +3,7 @@ import { blendDockDivider, frameBounds, readDockPngLayout } from "./dockFrame";
 import { renderGlassInWorker } from "./dockGlass/renderInWorker";
 import type { DockLayerExport } from "./NativeDockSnapshot";
 import type { DockItem } from "./MacDock";
-import { CAPTURED_SHELF_WIDTH, layoutDock } from "./dockLayout";
+import { CAPTURED_SHELF_WIDTH, DOCK_SHELF_HEIGHT, layoutDock } from "./dockLayout";
 
 const samples = [
   {
@@ -40,7 +40,9 @@ export async function composeDockFrame(
 ) {
   const captured = layers.frameLayout;
   if (!captured) throw new Error("This archive has no verified full-display layout.");
-  const custom = items === undefined ? undefined : layoutDock(items, { maxWidth: CAPTURED_SHELF_WIDTH });
+  const custom = items === undefined ? undefined : layoutDock(items, {
+    maxWidth: CAPTURED_SHELF_WIDTH, minHeight: DOCK_SHELF_HEIGHT,
+  });
   if (custom && custom.width > CAPTURED_SHELF_WIDTH) {
     throw new Error("The icon list is too long to fit on this recording frame.");
   }

@@ -38,6 +38,7 @@ function DockWorkspace({ snapshot, layers }: { snapshot: DockSnapshot; layers?: 
   const items = useMemo(() => allItems.filter((item) => !removed.has(item.id)), [allItems, removed]);
   return (
     <>
+      <NativeDockSnapshot snapshot={snapshot} layers={layers} items={items} />
       <details className="dock-editor">
         <summary>Choose Dock icons</summary>
         <button type="button" disabled={!removed.size} onClick={() => setRemoved(new Set())}>Restore icons</button>
@@ -59,8 +60,7 @@ function DockWorkspace({ snapshot, layers }: { snapshot: DockSnapshot; layers?: 
           ))}
         </ul>
       </details>
-      <NativeDockSnapshot snapshot={snapshot} layers={layers} items={items} />
-      {layers?.frameLayout && <DockFrameComposer layers={layers} items={items} />}
+      {layers?.frameLayout && <details><summary>Export a frame</summary><DockFrameComposer layers={layers} items={items} /></details>}
     </>
   );
 }
@@ -93,7 +93,6 @@ export default function App() {
 
   return (
     <main>
-      <h1>macOS Dock export</h1>
       {state.status === "loading" && <p role="status">Loading the native Dock export…</p>}
       {state.status === "failed" && (
         <>
@@ -102,7 +101,7 @@ export default function App() {
         </>
       )}
       {state.status === "ready" && <DockWorkspace snapshot={state.snapshot} layers={state.layers} />}
-      <DockGlassReference />
+      <details><summary>Glass reference</summary><DockGlassReference /></details>
     </main>
   );
 }

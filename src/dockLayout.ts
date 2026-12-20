@@ -10,7 +10,7 @@ export type DockGlassBounds = { left: number; width: number };
 
 export function layoutDock<T extends DockLayoutItem>(
   items: readonly T[],
-  { tileSize: preferred = DOCK_TILE_SIZE, maxWidth = Infinity, minTileSize = 1 } = {},
+  { tileSize: preferred = DOCK_TILE_SIZE, maxWidth = Infinity, minTileSize = 1, minHeight = 0 } = {},
 ) {
   // Keep a divider only where it separates two nonempty groups.
   const entries: T[] = [];
@@ -40,7 +40,7 @@ export function layoutDock<T extends DockLayoutItem>(
   const tileSize = Math.max(1, Math.min(preferred, Math.max(minTileSize, fit)));
   const contentWidth = fixedWidth + tileCount * (tileSize + tileGap);
   const width = Math.max(DOCK_SHELF_MIN_WIDTH, contentWidth);
-  const height = Math.max(DOCK_SHELF_HEIGHT, tileSize + 14);
+  const height = Math.max(minHeight, tileSize + 14);
   let x = Math.floor((width - contentWidth + sidePadding) / 2);
   let hasDivider = false;
   const positioned = entries.map((item) => {

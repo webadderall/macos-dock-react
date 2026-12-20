@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { DOCK_SHELF_RADIUS, DOCK_TILE_SIZE, layoutDock, type DockLayoutItem } from "./dockLayout";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { DOCK_SHELF_HEIGHT, DOCK_SHELF_RADIUS, DOCK_TILE_SIZE, layoutDock, type DockLayoutItem } from "./dockLayout";
 import { dockMagnification, magnifyDockTile, warpDockCoordinate } from "./dockMagnification";
 import { useDockMagnification } from "./useDockMagnification";
 import { bounceHeight } from "./dockBounce";
@@ -161,7 +161,7 @@ export function MacDock({
 }: MacDockProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(Infinity);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = viewport.current;
     if (!element) return;
     setAvailable(element.clientWidth);
@@ -178,25 +178,33 @@ export function MacDock({
     if (!visible || !actions?.length) setPanel(undefined);
   }, [visible, actions]);
   const preferred = settings?.tileSize ?? DOCK_TILE_SIZE;
-  const largeSize = settings?.largeSize ?? 64;
-  const wantsMagnification = !!settings?.magnification && largeSize > preferred;
-  const sideRoom = wantsMagnification ? Math.ceil(dockMagnification(preferred, largeSize, 0, 1).amplitude) : 0;
-  let layout = layoutDock(items, { tileSize: preferred, maxWidth: available - 2 * sideRoom, minTileSize: 20 });
-  // Smaller tiles need more space on each side for the same peak size.
-  while (wantsMagnification && layout.tileSize > 20 && layout.width > 0 &&
-    layout.width + 2 * Math.ceil(dockMagnification(layout.tileSize, largeSize, 0, 1).amplitude) > available) {
-    layout = layoutDock(items, { tileSize: layout.tileSize - 1 });
-  }
+  const requestedPeak = settings?.magnification ? (settings.largeSize ?? 64) : preferred;
+  // Leave room for hover without shrinking the resting icons to satisfy
+  // an arbitrarily large peak. Fit the remaining zoom to the actual margins.
+  const { layout, largeSize, sidePadding } = useMemo(() => {
+    const reserve = Math.min(requestedPeak, preferred * 1.5);
+    const margin = Math.ceil(dockMagnification(preferred, reserve, 0, 1).amplitude);
+    const layout = layoutDock(items, {
+      tileSize: preferred, maxWidth: available - 2 * margin, minTileSize: 20,
+    });
+    const { tileSize, width } = layout;
+    const room = Math.max(0, Math.floor((available - width) / 2));
+    const perPoint = dockMagnification(tileSize, tileSize + 1, 0, 1).amplitude;
+    const largeSize = requestedPeak > preferred
+      ? Math.min(requestedPeak, tileSize + Math.floor(room / perPoint))
+      : tileSize;
+    const sidePadding = Math.ceil(dockMagnification(tileSize, largeSize, 0, 1).amplitude);
+    return { layout, largeSize, sidePadding };
+  }, [items, available, preferred, requestedPeak]);
+  const wantsMagnification = largeSize > layout.tileSize;
+  const { height } = layout;
   const auto = visible && !!settings?.autohide && layout.width > 0;
-  const reveal = useDockReveal(auto, layout.height, layout.tileSize, !!panel || dragging,
+  const reveal = useDockReveal(auto, height, layout.tileSize, !!panel || dragging,
     settings?.autohideDelayMs, settings?.autohideTimeModifier);
   const magnifies = visible && !dragging && !reveal.hidden && wantsMagnification && layout.width > 0;
   const { lens, pointerEvents } = useDockMagnification(magnifies && !panel, layout.tileSize, largeSize);
   const peakSize = wantsMagnification ? largeSize : layout.tileSize;
   const headroom = Math.max(48, items.some(item => item.attention) ? peakSize : 0) + peakSize - layout.tileSize;
-  const sidePadding = wantsMagnification
-    ? Math.ceil(dockMagnification(layout.tileSize, largeSize, 0, 1).amplitude)
-    : 0;
   const shelfLeft = lens ? warpDockCoordinate(0, lens) : 0;
   const shelfRight = lens ? warpDockCoordinate(layout.width, lens) : layout.width;
   const stageWidth = layout.width + 2 * sidePadding;
@@ -246,17 +254,17 @@ export function MacDock({
           <div ref={reveal.stage} className="mac-dock__stage" style={{ width: stageWidth, paddingTop: headroom }}>
             <div
               className="mac-dock__track"
-              style={{ width: layout.width, height: layout.height, marginInline: sidePadding }}
+              style={{ width: layout.width, height, marginInline: sidePadding }}
               onPointerOver={reveal.enter}
               {...pointerEvents}
             >
               <div
                 className="mac-dock__shelf"
                 aria-hidden="true"
-                style={{ left: shelfLeft, width: shelfRight - shelfLeft, height: layout.height, borderRadius: DOCK_SHELF_RADIUS }}
+                style={{ left: shelfLeft, width: shelfRight - shelfLeft, height, borderRadius: Math.min(DOCK_SHELF_RADIUS, height / 3) }}
               >
-                {backdrop && layout.height === 45 && <DockGlass source={backdrop} width={layout.width}
-                  extent={shelfRight - shelfLeft} dividers={dividers} />}
+                {backdrop && height <= DOCK_SHELF_HEIGHT && <DockGlass source={backdrop} width={layout.width}
+                  height={height} extent={shelfRight - shelfLeft} dividers={dividers} />}
               </div>
               {layout.entries.map(({ item, frame }) => {
                 if (item.kind === "separator") {
@@ -267,9 +275,8 @@ export function MacDock({
                 const tile = lens ? magnifyDockTile(frame.x, frame.y, frame.width, frame.height, lens) : frame;
                 return <DockTile key={item.id} item={item} onActivate={onActivate}
                   panel={panel} setPanel={setPanel} reorder={onReorder}
-                  style={{ left: tile.x - 1, top: Math.min(0, tile.y - 7),
-                    width: tile.width + 2, height: Math.max(layout.height, tile.height + 14),
-                    padding: `${Math.max(7, tile.y)}px 1px 7px` }} />;
+                  style={{ left: tile.x - 1, top: tile.y - 7,
+                    width: tile.width + 2, height: tile.height + 14, padding: "7px 1px" }} />;
               })}
             </div>
           </div>

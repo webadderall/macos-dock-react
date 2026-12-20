@@ -96,3 +96,13 @@ figcaption {
   background-position: center bottom;
   background-size: 1470px 956px;
 }
+
+.dock-preview { margin-top: 0; text-align: center; }
+.dock-desktop { border-radius: 18px; background-color: #12255a; }
+.dock-preview h1 { font-size: 24px; letter-spacing: -0.04em; margin: 24px 0 6px; }
+.dock-preview p { color: #bfc7d5; margin: 0 0 16px; }
+.dock-preview label { margin: 0 8px; }
+.dock-preview input { vertical-align: middle; }
+.dock-preview small { display: block; color: #aeb9cc; margin: 12px 0 28px; }
+main > details { border-top: 1px solid #ffffff20; padding: 16px 0; }
+summary { cursor: pointer; }
